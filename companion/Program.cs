@@ -24,30 +24,29 @@ internal static class Program
         {
             using var cancellation = new CancellationTokenSource();
             Console.CancelKeyPress += (_, e) => { e.Cancel = true; cancellation.Cancel(); };
-            if (args.Length > 1)
+            if (args.Length == 0)
             {
-                PrintHelp();
-                return 2;
+                Console.WriteLine("Welcome to the GimkitWeb meeting companion.");
+                Console.WriteLine("It checks for meetings in the background and shows Windows notifications.");
+                await BackgroundChecker.StartAsync(restart: true);
+                using (var runKey = Registry.CurrentUser.CreateSubKey(@"Software\Microsoft\Windows\CurrentVersion\Run"))
+                {
+                    bool added = BackgroundChecker.EnsureStartup(runKey, BackgroundChecker.Executable);
+                    Console.WriteLine(added ? "Registered to start when you sign in." : "Already registered to start when you sign in.");
+                }
+                Console.WriteLine("Use gimkitapp signin, meeting, game, query, start, stop, restart, check, or last from a console.");
+                if (!Console.IsInputRedirected)
+                {
+                    Console.WriteLine("Press Enter to close this window.");
+                    Console.ReadLine();
+                }
+                return 0;
             }
-            switch (args.Length == 0 ? "welcome" : args[0].ToLowerInvariant())
+
+            switch (args[0].ToLowerInvariant())
             {
-                case "welcome":
-                    Console.WriteLine("Welcome to the GimkitWeb meeting companion.");
-                    Console.WriteLine("It checks for meetings in the background and shows Windows notifications.");
-                    await BackgroundChecker.StartAsync(restart: true);
-                    using (var runKey = Registry.CurrentUser.CreateSubKey(@"Software\Microsoft\Windows\CurrentVersion\Run"))
-                    {
-                        bool added = BackgroundChecker.EnsureStartup(runKey, BackgroundChecker.Executable);
-                        Console.WriteLine(added ? "Registered to start when you sign in." : "Already registered to start when you sign in.");
-                    }
-                    Console.WriteLine("Use gimkitapp query, start, stop, restart, check, or last from a console.");
-                    if (!Console.IsInputRedirected)
-                    {
-                        Console.WriteLine("Press Enter to close this window.");
-                        Console.ReadLine();
-                    }
-                    return 0;
                 case "--background":
+                    RequireArgumentCount(args, 1);
                     await BackgroundChecker.RunAsync(async stopToken =>
                     {
                         string? failure = null;
@@ -56,27 +55,47 @@ internal static class Program
                     });
                     return 0;
                 case "start":
+                    RequireArgumentCount(args, 1);
                     await BackgroundChecker.StartAsync(restart: false);
                     return 0;
                 case "stop":
+                    RequireArgumentCount(args, 1);
                     await BackgroundChecker.StopAsync();
                     return 0;
                 case "restart":
+                    RequireArgumentCount(args, 1);
                     await BackgroundChecker.StartAsync(restart: true);
                     return 0;
                 case "query":
+                    RequireArgumentCount(args, 1);
                     var status = await BackgroundChecker.QueryAsync();
                     Console.WriteLine(status is null ? "Background checker: stopped." :
                         $"Background checker: {status.State}{(status.Error is null ? "." : $": {status.Error}")}");
                     return status?.State == "error" ? 1 : 0;
                 case "check":
+                    RequireArgumentCount(args, 1);
                     return await CheckAsync(cancellation.Token) ? 0 : 1;
                 case "last":
+                    RequireArgumentCount(args, 1);
                     PrintLast(await LoadStateAsync());
                     return 0;
+                case "signin":
+                    RequireArgumentCount(args, 1);
+                    var signIn = await WebSignInBridge.SignInAsync(cancellation.Token);
+                    await FirebaseAuthSession.SignInAsync(signIn.RefreshToken, signIn.Email, cancellation.Token);
+                    return 0;
+                case "signout":
+                    RequireArgumentCount(args, 1);
+                    await FirebaseAuthSession.SignOutAsync(cancellation.Token);
+                    return 0;
+                case "meeting":
+                    return await WebsiteCommands.RunMeetingAsync(args[1..], cancellation.Token);
+                case "game":
+                    return await WebsiteCommands.RunGameAsync(args[1..], cancellation.Token);
                 case "help":
                 case "--help":
                 case "-h":
+                    RequireArgumentCount(args, 1);
                     PrintHelp();
                     return 0;
                 default:
@@ -98,10 +117,18 @@ internal static class Program
         }
     }
 
+    private static void RequireArgumentCount(string[] args, int expected)
+    {
+        if (args.Length != expected)
+            throw new ArgumentException($"Unexpected arguments for '{args[0]}'. Run gimkitapp help for usage.");
+    }
+
     private static void PrintHelp() =>
-        Console.WriteLine("Usage: gimkitapp [start|stop|restart|query|check|last|help]\n" +
+        Console.WriteLine("Usage: gimkitapp [signin|signout|meeting|game|start|stop|restart|query|check|last|help]\n" +
                           "No arguments: welcome, restart checker, and register it at sign-in.\n" +
-                          "start/stop/restart: control the background checker | query: checker status\n" +
+                          "signin: sign in through the Gimkit Community website | signout: remove saved sign-in\n" +
+                          "meeting new <link>: post a meeting | meeting latest [link|join]: view or open the newest meeting\n" +
+                          "game new <code> <mode>: post a game | start/stop/restart: control checker | query: status\n" +
                           "check: check now | last: check times");
 
     private static void PrintLast(MeetingState state)

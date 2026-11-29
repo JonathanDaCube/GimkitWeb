@@ -59,7 +59,7 @@ test('app page is available in navigation and marked current', () => {
   assert.equal(app.hidden, false);
 });
 
-test('owner flag requires matching verified account; legacy admins remain admins', async () => {
+test('owners see Owner instead of Admin; legacy admins remain admins', async () => {
   const nav = navigation();
   nav.signIn(user('admin', 'admin@example.com'));
   await nav.respond({ email: 'admin@example.com' });
@@ -67,7 +67,7 @@ test('owner flag requires matching verified account; legacy admins remain admins
   assert.equal(nav.owner(), false);
   nav.signIn(user('owner', 'owner@example.com'));
   await nav.respond({ email: 'owner@example.com', owner: true });
-  assert.equal(nav.admin(), true);
+  assert.equal(nav.admin(), false);
   assert.equal(nav.owner(), true);
   nav.signIn(user('owner', 'owner@example.com'));
   await nav.respond({ email: 'wrong@example.com', owner: true });
@@ -77,10 +77,10 @@ test('owner flag requires matching verified account; legacy admins remain admins
   assert.equal(nav.admin(), false);
   assert.equal(nav.owner(), false);
   nav.signIn(user('bootstrap', 'jonathandacube@gmail.com'));
-  assert.equal(nav.admin(), true);
+  assert.equal(nav.admin(), false);
   assert.equal(nav.owner(), true);
   nav.signIn(user('old-bootstrap', 'jonathanlam0820@gmail.com'));
-  assert.equal(nav.admin(), true);
+  assert.equal(nav.admin(), false);
   assert.equal(nav.owner(), true);
   nav.signIn(user('old-bootstrap', 'jonathanlam0820@gmail.com', false));
   assert.equal(nav.admin(), false);

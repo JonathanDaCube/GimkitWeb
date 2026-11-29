@@ -120,7 +120,7 @@
       const usernameSnapshot = await usersRef.child(user.uid).child("username").once("value");
       const username = usernameSnapshot.val();
       if (!username) {
-        window.location.href = "/GimkitWeb/settings/?username=choose";
+        window.location.href = `/GimkitWeb/settings/?username=choose&returnTo=${encodeURIComponent(returnTo)}`;
         return;
       }
       try {
@@ -129,7 +129,7 @@
       } catch (error) {
         console.error('Could not register the account username:', error);
         if (error.code === 'username/already-taken' || error.code === 'username/invalid') {
-          window.location.href = "/GimkitWeb/settings/?username=choose";
+          window.location.href = `/GimkitWeb/settings/?username=choose&returnTo=${encodeURIComponent(returnTo)}`;
           return;
         }
         throw error;

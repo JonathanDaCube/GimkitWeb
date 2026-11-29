@@ -57,7 +57,7 @@
       ['jonathandacube@gmail.com', 'jonathanlam0820@gmail.com'].includes(user.email.toLowerCase())
     );
     if (ownerLink) ownerLink.hidden = !isOwner;
-    if (adminLink) adminLink.hidden = !isOwner;
+    if (adminLink) adminLink.hidden = true;
     if (!user || user.isAnonymous || !user.emailVerified || !user.email || isOwner) return;
 
     firebase.database().ref(`admins/${user.uid}`).once('value')
@@ -66,8 +66,9 @@
         if (sequence === authSequence && firebase.auth().currentUser &&
             firebase.auth().currentUser.uid === user.uid && adminLink) {
           const authorized = Boolean(admin && admin.email === user.email.toLowerCase());
-          adminLink.hidden = !authorized;
-          if (ownerLink) ownerLink.hidden = !(authorized && admin.owner === true);
+          const isAdminOwner = authorized && admin.owner === true;
+          adminLink.hidden = !authorized || isAdminOwner;
+          if (ownerLink) ownerLink.hidden = !isAdminOwner;
         }
       })
       .catch(error => {

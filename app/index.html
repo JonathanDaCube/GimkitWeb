@@ -68,6 +68,14 @@
         <li>Open the extracted folder and double-click <code>gimkitapp.exe</code>. Keep the other extracted files beside it.</li>
         <li>Read the welcome message. The app starts the background checker and enables startup for your Windows account.</li>
       </ol>
+      <h2>Control the website from a terminal</h2>
+      <p>Run <code>gimkitapp signin</code> and sign in on the website page that opens. The command returns after connecting your verified account. Then use:</p>
+      <ul>
+        <li><code>gimkitapp meeting new &lt;link&gt;</code> to post a meeting.</li>
+        <li><code>gimkitapp meeting latest link</code> to print the newest meeting link, or <code>gimkitapp meeting latest join</code> to open it.</li>
+        <li><code>gimkitapp game new &lt;code&gt; &lt;mode&gt;</code> to post a game. Quote modes that contain spaces.</li>
+        <li><code>gimkitapp signout</code> to remove the saved sign-in.</li>
+      </ul>
       <p class="small">The first check ignores meetings already in progress. Notifications require Windows to be awake, your account to be signed in, and notifications to be enabled. Do Not Disturb may hide alerts.</p>
       <p class="small">To stop or check the app, open a terminal in its folder and run <code>gimkitapp stop</code> or <code>gimkitapp query</code>. Stopping it does not disable startup; use Windows Startup settings to do that.</p>
     </section>

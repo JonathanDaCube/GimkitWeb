@@ -67,6 +67,15 @@ Equal("Retry", string.Join(",", messages));
 try { Parse("[]"); throw new Exception("Invalid list was accepted."); }
 catch (InvalidDataException) { }
 
+Equal("AB12", WebsiteCommands.NormalizeGameCode(" ab 12 "));
+Equal(true, WebsiteCommands.TryGetWebLink("https://example.com/meeting", out _));
+Equal(false, WebsiteCommands.TryGetWebLink("javascript:alert(1)", out _));
+var latestMeeting = WebsiteCommands.ParseLatestMeeting(
+    """{"older":{"title":"https://example.com/old","createdAt":100},"newer":{"title":"Meeting","link":"https://example.com/new","createdAt":200}}""");
+Equal("Meeting", latestMeeting?.Title);
+Equal("https://example.com/new", latestMeeting?.Link);
+Equal<WebsiteCommands.ActiveMeeting?>(null, WebsiteCommands.ParseLatestMeeting("null"));
+
 state = new MeetingState { StartedAt = 100 };
 using (var cancel = new CancellationTokenSource())
 {

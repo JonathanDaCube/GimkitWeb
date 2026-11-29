@@ -440,7 +440,7 @@
         const usernameSnapshot = await db.ref(`users/${currentUser.uid}/username`).once('value');
         if (sequence !== authSequence) return;
         voteUserInfo.textContent = usernameSnapshot.val() && !usernameNeedsAttention
-          ? `Signed in as @${usernameSnapshot.val()}.`
+          ? `Signed in as ${usernameSnapshot.val()}.`
           : 'Username needs attention (visit Settings).';
       } catch (error) {
         console.error('Could not load account username:', error);

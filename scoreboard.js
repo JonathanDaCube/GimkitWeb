@@ -6,6 +6,7 @@
   const eloMatchesRef = db.ref('eloMatches');
   const matchSubmissionRoot = db.ref('matchSubmissions');
   const scoreSubmissionForm = document.getElementById('scoreSubmissionForm');
+  const usernameSuggestions = document.getElementById('communityUsernames');
   const reviewSections = Array.from(document.querySelectorAll('[data-score-review]'));
   const ownerEmails = ['jonathandacube@gmail.com', 'jonathanlam0820@gmail.com'];
   const gameModes = ['Capture the Flag', 'Tag', 'Knockback', 'Snowbrawl', 'Dont Look Down'];
@@ -222,6 +223,17 @@
   }, error => console.error('Could not load username registry:', error));
   db.ref('usernameDirectory').on('value', snapshot => {
     usernameDirectory = snapshot.val() || {};
+    if (usernameSuggestions) {
+      usernameSuggestions.replaceChildren();
+      const usernames = [...new Set(Object.values(usernameDirectory)
+        .filter(username => typeof username === 'string' && /^[a-z0-9_-]{3,20}$/i.test(username))
+        .map(username => username.trim()))].sort((a, b) => a.localeCompare(b));
+      usernames.forEach(username => {
+        const option = document.createElement('option');
+        option.value = username;
+        usernameSuggestions.appendChild(option);
+      });
+    }
     if (latestMatchSnapshot) renderPublicScoreboard();
   }, error => console.error('Could not load public usernames:', error));
 
@@ -375,7 +387,7 @@
       const row = document.createElement('div');
       row.className = 'match-player';
       row.innerHTML = `
-        <label>Player username <input type="text" data-player-name maxlength="80" required /></label>
+        <label>Player username <input type="text" data-player-name list="communityUsernames" maxlength="80" autocomplete="off" required /></label>
         <label>Finishing place <input type="number" data-player-place min="1" max="20" step="1" required /></label>
         <button type="button" data-remove-player>Remove player</button>
       `;
@@ -462,7 +474,7 @@
     const row = document.createElement('div');
     row.className = 'match-player';
     row.innerHTML = `
-      <label>Player username <input type="text" data-player-name maxlength="80" required /></label>
+      <label>Player username <input type="text" data-player-name list="communityUsernames" maxlength="80" autocomplete="off" required /></label>
       <label>Finishing place <input type="number" data-player-place min="1" max="20" step="1" required /></label>
       <button type="button" data-remove-player>Remove player</button>
     `;
@@ -708,7 +720,7 @@
             : 'Choose a unique account username in Settings before submitting.';
         }
         scoreUserInfo.textContent = currentUsername
-          ? `Signed in as @${currentUsername}`
+          ? `Signed in as ${currentUsername}`
           : 'Username not set (visit Settings)';
         renderSkillChart();
         if (scoreSubmissionForm) {

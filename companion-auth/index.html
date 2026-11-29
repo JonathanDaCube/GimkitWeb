@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <link rel="icon" type="image/svg+xml" href="/GimkitWeb/icon.svg" />
+  <title>Connect Gimkit Community App</title>
+  <style>
+    body { font: 16px Arial, sans-serif; max-width: 640px; margin: 15vh auto; padding: 24px; color: #1f2937; }
+    #status { padding: 16px; border-radius: 8px; background: #f3f4f6; line-height: 1.5; }
+  </style>
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
+</head>
+<body>
+  <h1>Connect to Gimkit Community App</h1>
+  <p id="status" role="status" aria-live="polite">Checking your website sign-in...</p>
+  <script>
+    const status = document.getElementById('status');
+    const port = Number(new URLSearchParams(window.location.search).get('port'));
+    const state = new URLSearchParams(window.location.hash.slice(1)).get('state');
+    if (!Number.isInteger(port) || port < 1 || port > 65535 || !/^[a-f0-9]{64}$/.test(state || '')) {
+      status.textContent = 'This sign-in link is invalid or expired. Run gimkitapp signin again.';
+      throw new Error('Invalid companion sign-in handoff.');
+    }
+
+    firebase.initializeApp({
+      apiKey: "AIzaSyDq6eOzOWLd88XG-wFo0LN1O3l2Yyvdfls",
+      authDomain: "gimkit-web.firebaseapp.com",
+      databaseURL: "https://gimkit-web-default-rtdb.asia-southeast1.firebasedatabase.app",
+      projectId: "gimkit-web",
+      storageBucket: "gimkit-web.firebasestorage.app",
+      messagingSenderId: "192282058649",
+      appId: "1:192282058649:web:cdcdfdb49c429fc0e33d08",
+      measurementId: "G-TLCCKP056J"
+    });
+    const auth = firebase.auth();
+    let redirecting = false;
+    let sending = false;
+
+    function openWebsiteSignIn() {
+      if (redirecting) return;
+      redirecting = true;
+      const returnTo = window.location.pathname + window.location.search + window.location.hash;
+      window.location.replace(`/GimkitWeb/signIn/?returnTo=${encodeURIComponent(returnTo)}`);
+    }
+
+    auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL)
+      .then(() => auth.onAuthStateChanged(async user => {
+        if (!user) {
+          openWebsiteSignIn();
+          return;
+        }
+        if (sending) return;
+        sending = true;
+        status.textContent = 'Sending a secure sign-in confirmation to the app...';
+        try {
+          await user.reload();
+          if (!user.email || !user.emailVerified || !user.refreshToken) {
+            throw new Error('Sign in with a verified email address before connecting the app.');
+          }
+          const body = new URLSearchParams({
+            state,
+            email: user.email,
+            refreshToken: user.refreshToken
+          });
+          const response = await fetch(`http://127.0.0.1:${port}/signin`, {
+            method: 'POST',
+            mode: 'cors',
+            credentials: 'omit',
+            cache: 'no-store',
+            referrerPolicy: 'no-referrer',
+            headers: { 'Content-Type': 'application/x-www-form-urlencoded;charset=UTF-8' },
+            body
+          });
+          if (!response.ok) throw new Error(await response.text());
+          status.textContent = 'Sign-in complete. Return to the Gimkit Community App command window.';
+        } catch (error) {
+          sending = false;
+          console.error('Could not connect the companion app:', error);
+          status.textContent = error.message || 'Could not connect to the app. Run gimkitapp signin again.';
+        }
+      }))
+      .catch(error => {
+        console.error('Could not initialize companion sign-in:', error);
+        status.textContent = 'Could not check your website sign-in. Refresh the page or run gimkitapp signin again.';
+      });
+  </script>
+</body>
+</html>
