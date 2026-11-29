@@ -72,7 +72,7 @@
     try {
       const savedUsername = await window.accountUsernames.claim(username, user);
       accountUsername.value = savedUsername;
-      accountIdentity.textContent = `Signed in as @${savedUsername}`;
+      accountIdentity.textContent = `Signed in as ${savedUsername}`;
       usernameStatus.textContent = 'Account username saved.';
     } catch (error) {
       console.error('Could not save scoreboard username:', error);
@@ -128,7 +128,7 @@
         const username = await window.accountUsernames.ensure(user);
         accountUsername.value = username || accountUsername.value;
         accountIdentity.textContent = username
-          ? `Signed in as @${username}`
+          ? `Signed in as ${username}`
           : 'Choose a unique username to identify yourself throughout the site.';
       } catch (error) {
         console.error('Could not verify account username:', error);

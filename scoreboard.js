@@ -708,7 +708,7 @@
             : 'Choose a unique account username in Settings before submitting.';
         }
         scoreUserInfo.textContent = currentUsername
-          ? `Signed in as @${currentUsername}`
+          ? `Signed in as ${currentUsername}`
           : 'Username not set (visit Settings)';
         renderSkillChart();
         if (scoreSubmissionForm) {
