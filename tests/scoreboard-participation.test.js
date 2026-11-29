@@ -19,7 +19,8 @@ function createScoreboard(withChart = false) {
   const lists = {
     scoreboardParticipationList: element(),
     scoreboardTotalList: element(),
-    homeScoreboardList: element()
+    homeScoreboardList: element(),
+    communityUsernames: element()
   };
   if (withChart) {
     for (const id of ['skillRadar', 'skillRadarGrid', 'skillArea', 'skillTotalValue', 'skillChartStatus',
@@ -63,6 +64,7 @@ function createScoreboard(withChart = false) {
     fail(name) { listeners[name].onError(new Error('offline')); },
     rows(id = 'scoreboardParticipationList') { return lists[id].children.map(child => child.textContent); },
     text(id) { return lists[id].textContent; },
+    suggestions() { return lists.communityUsernames.children.map(option => option.value); },
     async signIn(user) { auth.currentUser = user; await onAuth(user); }
   };
 }
@@ -113,6 +115,19 @@ test('excludes Fishtopia and displays five-mode averages to two decimal places',
   assert.equal(scoreboard.text('skillTotalValue'), expected);
   assert.equal(scoreboard.rows('skillModeValues').length, 5);
   assert.equal(scoreboard.rows('skillModeValues').some(row => row.includes('Fishtopia')), false);
+});
+
+test('provides registered usernames as scoreboard player suggestions', () => {
+  const scoreboard = createScoreboard();
+  scoreboard.emit('usernameDirectory', {
+    one: 'alice',
+    two: 'bob_2',
+    malformed: 'not a valid username',
+    duplicate: 'alice'
+  });
+  assert.deepEqual(scoreboard.suggestions(), ['alice', 'bob_2']);
+  scoreboard.emit('usernameDirectory', { three: 'carol' });
+  assert.deepEqual(scoreboard.suggestions(), ['carol']);
 });
 
 test('shows empty and unavailable states for participation', () => {

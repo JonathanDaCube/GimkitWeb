@@ -115,16 +115,17 @@
         <p class="small">Enter every player’s Gimkit Community username and finishing place. Tied places are allowed.</p>
         <div id="matchPlayers">
           <div class="match-player">
-            <label>Player username <input type="text" data-player-name maxlength="80" required /></label>
+            <label>Player username <input type="text" data-player-name list="communityUsernames" maxlength="80" autocomplete="off" required /></label>
             <label>Finishing place <input type="number" data-player-place min="1" max="20" step="1" required /></label>
             <button type="button" data-remove-player hidden>Remove player</button>
           </div>
           <div class="match-player">
-            <label>Player username <input type="text" data-player-name maxlength="80" required /></label>
+            <label>Player username <input type="text" data-player-name list="communityUsernames" maxlength="80" autocomplete="off" required /></label>
             <label>Finishing place <input type="number" data-player-place min="1" max="20" step="1" required /></label>
             <button type="button" data-remove-player hidden>Remove player</button>
           </div>
         </div>
+        <datalist id="communityUsernames"></datalist>
         <button id="addMatchPlayer" type="button">Add player</button>
         <button id="scoreSubmitButton" type="submit">Submit match for review</button>
       </form>

@@ -189,7 +189,8 @@
           const val = child.val();
           const li = document.createElement('li');
           const left = document.createElement('span');
-          left.textContent = (val.code || val.title || '(no title)') + (val.link ? ' — ' + val.link : '');
+          left.textContent = (val.code ? `${val.code}${val.mode ? ` (${val.mode})` : ''}` : val.title || '(no title)') +
+            (val.link ? ' — ' + val.link : '');
           const removeBtn = document.createElement('button');
           removeBtn.textContent = 'Remove';
           removeBtn.dataset.authRequired = '';

@@ -28,7 +28,20 @@
   const usernameStatus = document.getElementById('usernameStatus');
   const resetPassword = document.getElementById('resetPassword');
   const passwordStatus = document.getElementById('passwordStatus');
-  const returnTo = '/GimkitWeb/settings/';
+  const defaultReturnTo = '/GimkitWeb/settings/';
+  const requestedReturnTo = new URLSearchParams(window.location.search).get('returnTo');
+  let returnTo = defaultReturnTo;
+  if (requestedReturnTo) {
+    try {
+      const target = new URL(requestedReturnTo, window.location.origin);
+      if (target.origin === window.location.origin &&
+          (target.pathname === '/GimkitWeb' || target.pathname.startsWith('/GimkitWeb/'))) {
+        returnTo = target.pathname + target.search + target.hash;
+      }
+    } catch (error) {
+      console.error('Could not validate settings return URL:', error);
+    }
+  }
   settingsSignIn.href = `/GimkitWeb/signIn/?returnTo=${encodeURIComponent(returnTo)}`;
   if (new URLSearchParams(window.location.search).get('username') === 'choose') {
     usernameStatus.textContent = 'Choose a new unique username to continue using your account.';
@@ -73,6 +86,11 @@
       const savedUsername = await window.accountUsernames.claim(username, user);
       accountUsername.value = savedUsername;
       accountIdentity.textContent = `Signed in as ${savedUsername}`;
+      if (new URLSearchParams(window.location.search).get('username') === 'choose' &&
+          returnTo !== defaultReturnTo) {
+        window.location.assign(returnTo);
+        return;
+      }
       usernameStatus.textContent = 'Account username saved.';
     } catch (error) {
       console.error('Could not save scoreboard username:', error);

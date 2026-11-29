@@ -338,14 +338,14 @@
     const items = [];
     snapshot.forEach(child => {
       const v = child.val();
-      if (v && v.code) items.push({ key: child.key, code: v.code, createdAt: v.createdAt || 0 });
+      if (v && v.code) items.push({ key: child.key, code: v.code, mode: v.mode, createdAt: v.createdAt || 0 });
     });
     items.sort((a, b) => a.createdAt - b.createdAt);
     activeGamesList.innerHTML = '';
     items.forEach(item => {
       const li = document.createElement('li');
       const text = document.createElement('span');
-      text.textContent = item.code;
+      text.textContent = item.mode ? `${item.code} (${item.mode})` : item.code;
       const removeBtn = document.createElement('button');
       removeBtn.textContent = 'Remove';
       removeBtn.type = 'button';
